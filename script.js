@@ -1,22 +1,47 @@
-const menuBtn = document.querySelector(".menu-btn");
+const menuButton = document.querySelector(".menu-btn");
 const navigation = document.querySelector(".navigation");
-const navButtons = document.querySelectorAll(".nav-btn");
+const navigationItems = document.querySelectorAll(".navigation-items a");
 const slides = document.querySelectorAll(".video-slide");
-const contents = document.querySelectorAll(".content");
+const contents = document.querySelectorAll(".home .content");
+const navButtons = document.querySelectorAll(".nav-btn");
 
-if (menuBtn && navigation) {
-    menuBtn.addEventListener("click", () => {
-        menuBtn.classList.toggle("active");
-        navigation.classList.toggle("active");
+menuButton?.addEventListener("click", () => {
+    menuButton.classList.toggle("active");
+    navigation?.classList.toggle("active");
+});
+
+navigationItems.forEach((item) => {
+    item.addEventListener("click", () => {
+        menuButton?.classList.remove("active");
+        navigation?.classList.remove("active");
+    });
+});
+
+function showSlide(index) {
+    slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle("active", slideIndex === index);
+        slide.classList.remove("video-error");
+
+        if (slideIndex === index) {
+            slide.play().catch(() => {});
+        } else {
+            slide.pause();
+            slide.currentTime = 0;
+        }
     });
 
-    navigation.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-            menuBtn.classList.remove("active");
-            navigation.classList.remove("active");
-        });
+    contents.forEach((content, contentIndex) => {
+        content.classList.toggle("active", contentIndex === index);
+    });
+
+    navButtons.forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === index);
     });
 }
+
+navButtons.forEach((button, index) => {
+    button.addEventListener("click", () => showSlide(index));
+});
 
 slides.forEach((slide) => {
     slide.addEventListener("error", () => {
@@ -24,31 +49,4 @@ slides.forEach((slide) => {
     });
 });
 
-function playSlide(index) {
-    slides.forEach((slide, slideIndex) => {
-        if (slideIndex === index) {
-            slide.play();
-        } else {
-            slide.pause();
-        }
-    });
-}
-
-navButtons.forEach((button, index) => {
-    button.addEventListener("click", () => {
-        navButtons.forEach((item) => item.classList.remove("active"));
-        slides.forEach((slide) => slide.classList.remove("active"));
-        contents.forEach((content) => content.classList.remove("active"));
-
-        button.classList.add("active");
-        if (slides[index]) {
-            slides[index].classList.add("active");
-        }
-        if (contents[index]) {
-            contents[index].classList.add("active");
-        }
-        playSlide(index);
-    });
-});
-
-playSlide(0);
+showSlide(0);
